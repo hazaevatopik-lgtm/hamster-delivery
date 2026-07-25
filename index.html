@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Hamster Delivery 🐹</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f5f5;
+    color: #222;
+}
+
+header {
+    background: linear-gradient(135deg, #ff9800, #ffb300);
+    color: white;
+    text-align: center;
+    padding: 35px 20px;
+}
+
+header h1 {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    padding: 30px 20px;
+}
+
+h2 {
+    margin-bottom: 20px;
+}
+
+.categories {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+}
+
+.category {
+    background: white;
+    padding: 30px 15px;
+    border-radius: 20px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    transition: 0.2s;
+}
+
+.category:hover {
+    transform: translateY(-5px);
+}
+
+.category .emoji {
+    font-size: 55px;
+}
+
+.category h3 {
+    margin-top: 10px;
+}
+
+.products {
+    margin-top: 40px;
+}
+
+.product-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.product {
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.product .emoji {
+    font-size: 65px;
+}
+
+.product h3 {
+    margin: 10px 0;
+}
+
+select,
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 10px;
+    background: #ff9800;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #f57c00;
+}
+
+.cart {
+    margin-top: 40px;
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.cart-item {
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.order-form {
+    margin-top: 25px;
+}
+
+.hidden {
+    display: none;
+}
+
+.remove {
+    background: #e53935;
+    width: auto;
+    padding: 6px 12px;
+    margin-left: 10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🐹 Hamster Delivery</h1>
+    <p>Быстрая доставка продуктов прямо к вам!</p>
+</header>
+
+<div class="container">
+
+<h2>🛍️ Каталог</h2>
+
+<div class="categories">
+
+<div class="category" onclick="showProducts('drinks')">
+<div class="emoji">🥤</div>
+<h3>Напитки</h3>
+</div>
+
+<div class="category" onclick="showProducts('food')">
+<div class="emoji">🍔</div>
+<h3>Еда</h3>
+</div>
+
+<div class="category" onclick="showProducts('sweets')">
+<div class="emoji">🍫</div>
+<h3>Сладости</h3>
+</div>
+
+<div class="category" onclick="showProducts('dairy')">
+<div class="emoji">🥛</div>
+<h3>Молочные продукты</h3>
+</div>
+
+</div>
+
+
+<div id="products" class="products hidden">
+
+<h2 id="categoryTitle"></h2>
+
+<div id="productList" class="product-list"></div>
+
+</div>
+
+
+<div class="cart">
+
+<h2>🛒 Корзина</h2>
+
+<div id="cartItems">
+<p>Корзина пустая</p>
+</div>
+
+<h3 id="total">Итого: 0 грн</h3>
+
+
+<div class="order-form">
+
+<h2>📦 Оформление заказа</h2>
+
+<input id="name" placeholder="Ваше имя">
+
+<input id="phone" placeholder="Номер телефона">
+
+<input id="address" placeholder="Адрес доставки">
+
+
+<select id="deliveryType">
+
+<option value="delivery">
+🚗 Доставка
+</option>
+
+<option value="pickup">
+🤝 Передача из рук в руки
+</option>
+
+</select>
+
+
+<button onclick="order()">
+✅ Оформить заказ
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+let cart = [];
+
+
+const products = {
+
+drinks: {
+
+title: "🥤 Напитки",
+
+items: [
+
+{
+name: "Coca-Cola",
+emoji: "🥤",
+sizes: [
+["0,33 л", 25],
+["0,5 л", 35],
+["1 л", 50],
+["1,5 л", 60],
+["2 л", 75]
+]
+},
+
+{
+name: "Pepsi",
+emoji: "🥤",
+sizes: [
+["0,33 л", 25],
+["0,5 л", 35],
+["1 л", 50],
+["1,5 л", 60],
+["2 л", 75]
+]
+},
+
+{
+name: "Вода",
+emoji: "💧",
+sizes: [
+["0,5 л", 20],
+["1 л", 30],
+["1,5 л", 35]
+]
+},
+
+{
+name: "Сок",
+emoji: "🧃",
+sizes: [
+["0,2 л", 25],
+["0,5 л", 45],
+["1 л", 70]
+]
+}
+
+]
+
+},
+
+
+food: {
+
+title: "🍔 Еда",
+
+items: [
+
+{
+name: "Бургер",
+emoji: "🍔",
+sizes: [
+["Обычный", 100],
+["Большой", 150]
+]
+},
+
+{
+name: "Пицца",
+emoji: "🍕",
+sizes: [
+["Маленькая", 150],
+["Средняя", 220],
+["Большая", 300]
+]
+}
+
+]
+
+},
+
+
+sweets: {
+
+title: "🍫 Сладости",
+
+items: [
+
+{
+name: "Шоколад",
+emoji: "🍫",
+sizes: [
+["Маленький", 40],
+["Большой", 70]
+]
+},
+
+{
+name: "Конфеты",
+emoji: "🍬",
+sizes: [
+["100 г", 30],
+["300 г", 80],
+["500 г", 120]
+]
+}
+
+]
+
+},
+
+
+dairy: {
+
+title: "🥛 Молочные продукты",
+
+items: [
+
+{
+name: "Молоко",
+emoji: "🥛",
+sizes: [
+["0,9 л", 45],
+["1 л", 50]
+]
+},
+
+{
+name: "Йогурт",
+emoji: "🥛",
+sizes: [
+["125 г", 25],
+["300 г", 45]
+]
+}
+
+]
+
+}
+
+};
+
+
+function showProducts(category) {
+
+let data = products[category];
+
+document
+.getElementById("products")
+.classList
+.remove("hidden");
+
+document
+.getElementById("categoryTitle")
+.innerText = data.title;
+
+let list =
+document.getElementById("productList");
+
+list.innerHTML = "";
+
+
+data.items.forEach((product, index) => {
+
+let options = "";
+
+product.sizes.forEach((size, i) => {
+
+options += `
+<option value="${i}">
+${size[0]} — ${size[1]} грн
+</option>
+`;
+
+});
+
+
+list.innerHTML += `
+
+<div class="product">
+
+<div class="emoji">
+${product.emoji}
+</div>
+
+<h3>
+${product.name}
+</h3>
+
+<select id="${category}-${index}">
+${options}
+</select>
+
+<button onclick="addToCart('${category}', ${index})">
+🛒 Добавить в корзину
+</button>
+
+</div>
+
+`;
+
+});
+
+}
+
+
+function addToCart(category, index) {
+
+let product =
+products[category].items[index];
+
+let select =
+document.getElementById(
+`${category}-${index}`
+);
+
+let size =
+product.sizes[select.value];
+
+
+cart.push({
+
+name: product.name,
+
+size: size[0],
+
+price: size[1]
+
+});
+
+
+updateCart();
+
+}
+
+
+function removeFromCart(index) {
+
+cart.splice(index, 1);
+
+updateCart();
+
+}
+
+
+function updateCart() {
+
+let container =
+document.getElementById("cartItems");
+
+container.innerHTML = "";
+
+let total = 0;
+
+
+cart.forEach((item, index) => {
+
+total += item.price;
+
+container.innerHTML += `
+
+<div class="cart-item">
+
+${item.name}
+— ${item.size}
+— ${item.price} грн
+
+<button
+class="remove"
+onclick="removeFromCart(${index})">
+
+❌
+
+</button>
+
+</div>
+
+`;
+
+});
+
+
+if (cart.length === 0) {
+
+container.innerHTML =
+"<p>Корзина пустая</p>";
+
+}
+
+
+document
+.getElementById("total")
+.innerText =
+`Итого: ${total} грн`;
+
+}
+
+
+function order() {
+
+let name =
+document.getElementById("name").value;
+
+let phone =
+document.getElementById("phone").value;
+
+let address =
+document.getElementById("address").value;
+
+let delivery =
+document.getElementById("deliveryType").value;
+
+
+if (
+!name ||
+!phone ||
+!address ||
+cart.length === 0
+) {
+
+alert(
+"Заполните данные и добавьте товар!"
+);
+
+return;
+
+}
+
+
+let text =
+"🐹 НОВЫЙ ЗАКАЗ HAMSTER DELIVERY\n\n";
+
+
+text +=
+"👤 Имя: " + name + "\n";
+
+text +=
+"📞 Телефон: " + phone + "\n";
+
+text +=
+"📍 Адрес: " + address + "\n";
+
+
+if (delivery === "delivery") {
+
+text +=
+"🚗 Получение: Доставка\n\n";
+
+} else {
+
+text +=
+"🤝 Получение: Передача из рук в руки\n\n";
+
+}
+
+
+text +=
+"🛒 ТОВАРЫ:\n";
+
+
+cart.forEach(item => {
+
+text +=
+"• " +
+item.name +
+" — " +
+item.size +
+" — " +
+item.price +
+" грн\n";
+
+});
+
+
+let encoded =
+encodeURIComponent(text);
+
+
+window.open(
+"https://t.me/share/url?url=&text="
++ encoded,
+"_blank"
+);
+
+}
+
+</script>
+
+</body>
+</html>
